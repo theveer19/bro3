@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRO UNIVERSITY | Race Up Your Brain</title>
+    
+    <!-- Smooth Scrolling -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <!-- GSAP for heavy scroll animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Gen Z Startup Fonts -->
+    <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,900&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --bg-surface: #111111;
+            --text-main: #f8f9fa;
+            --text-muted: #888888;
+            
+            /* Gen Z Neon Accents */
+            --neon-cyan: #00f2fe;
+            --neon-purple: #8b5cf6;
+            --neon-pink: #ff0844;
+            
+            --font-display: 'Cabinet Grotesk', sans-serif;
+            --font-body: 'Satoshi', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        body { 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            font-family: var(--font-body); 
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        html.lenis { height: auto; } 
+        .lenis-smooth { scroll-behavior: auto !important; }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor-dot { position: fixed; top: 0; left: 0; width: 6px; height: 6px; background: var(--neon-cyan); border-radius: 50%; pointer-events: none; z-index: 10000; transform: translate(-50%, -50%); transition: opacity 0.2s; box-shadow: 0 0 10px var(--neon-cyan); }
+        .cursor-ring { position: fixed; top: 0; left: 0; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); transition: width 0.3s, height 0.3s, background 0.3s, border-color 0.3s; }
+        .hover-active ~ .cursor-dot { opacity: 0; }
+        .hover-active ~ .cursor-ring { width: 80px; height: 80px; background: rgba(255,255,255,0.05); backdrop-filter: blur(4px); border-color: var(--neon-purple); }
+
+        /* --- HEADER --- */
+        header { 
+            position: fixed; top: 0; width: 100%; padding: 24px 48px; display: flex; 
+            justify-content: space-between; align-items: center; z-index: 1000; 
+            background: linear-gradient(180deg, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0) 100%);
+        }
+        .logo { font-family: var(--font-display); font-size: 24px; font-weight: 900; letter-spacing: 2px; color: var(--text-main); text-decoration: none; pointer-events: auto; }
+        
+        .nav-links { display: flex; gap: 32px; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; transition: color 0.3s; pointer-events: auto; }
+        .nav-links a:hover { color: var(--text-main); }
+        
+        .btn { padding: 14px 32px; border-radius: 50px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; border: none; pointer-events: auto; }
+        .btn-neon { background: var(--text-main); color: var(--bg-dark); }
+        .btn-neon:hover { background: var(--neon-cyan); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0, 242, 254, 0.3); }
+
+        /* --- TYPOGRAPHY --- */
+        .gradient-text { background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-purple) 50%, var(--neon-pink) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .badge { display: inline-block; padding: 10px 20px; border-radius: 50px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); font-weight: 800; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 24px; color: var(--neon-cyan); }
+
+        /* --- 1. HERO DEEP ZOOM --- */
+        #hero { position: relative; width: 100vw; height: 150vh; /* Extra height for scroll duration */ }
+        .hero-sticky { position: sticky; top: 0; width: 100vw; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        
+        /* The image that zooms out */
+        .hero-bg-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .hero-bg-img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.5); filter: brightness(0.4); will-change: transform; }
+        
+        .hero-content { position: relative; z-index: 2; text-align: center; padding: 0 5vw; width: 100%; }
+        .hero-title { font-family: var(--font-display); font-size: clamp(4rem, 10vw, 10rem); line-height: 0.9; text-transform: uppercase; margin-bottom: 20px; letter-spacing: -2px; }
+        .hero-sub { font-size: clamp(1.2rem, 1.5vw, 1.8rem); color: #cccccc; max-width: 700px; line-height: 1.5; margin: 0 auto; font-weight: 500; }
+
+        /* --- 2. THE "SCRAMBLE SLIDE" GRID --- */
+        #scramble { position: relative; width: 100vw; background: var(--bg-surface); }
+        .scramble-sticky { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        
+        .scramble-text { position: absolute; z-index: 5; text-align: center; pointer-events: none; }
+        .scramble-title { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 8rem); line-height: 1; text-transform: uppercase; text-shadow: 0 20px 40px rgba(0,0,0,0.8); }
+        
+        /* The scrambling images */
+        .scramble-img-container { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 1; }
+        .s-img { position: absolute; width: 35vw; height: 45vh; object-fit: cover; border-radius: 20px; box-shadow: 0 30px 60px rgba(0,0,0,0.5); will-change: transform; filter: grayscale(50%); transition: filter 0.3s; }
+        .s-img:hover { filter: grayscale(0%); }
+        
+        /* Final resting positions for the 2x2 grid */
+        .s-img-1 { top: 5vh; left: 10vw; }
+        .s-img-2 { top: 5vh; right: 10vw; }
+        .s-img-3 { bottom: 5vh; left: 10vw; }
+        .s-img-4 { bottom: 5vh; right: 10vw; }
+
+        /* --- 3. ACADEMICS (Scroll Zoom-In Reveals) --- */
+        #academics { padding: 150px 5vw; background: var(--bg-dark); }
+        .section-header { text-align: center; margin-bottom: 100px; }
+        .section-title { font-family: var(--font-display); font-size: clamp(3rem, 6vw, 6rem); line-height: 1; text-transform: uppercase; margin-bottom: 24px; }
+
+        .school-row { display: flex; align-items: center; justify-content: space-between; gap: 5vw; margin-bottom: 150px; }
+        .school-row:nth-child(even) { flex-direction: row-reverse; }
+        
+        .school-content { width: 45%; }
+        .school-number { font-family: var(--font-display); font-size: 5rem; color: transparent; -webkit-text-stroke: 2px var(--text-muted); line-height: 1; margin-bottom: 20px; opacity: 0.3;}
+        .school-title { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1; text-transform: uppercase; margin-bottom: 20px; }
+        .school-desc { font-size: 1.2rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* Masked Image Reveal container */
+        .school-visual { width: 50%; height: 70vh; position: relative; border-radius: 30px; overflow: hidden; }
+        .sv-mask { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 2; transform-origin: right; }
+        .sv-img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.4); } /* Starts zoomed in */
+
+        /* --- 4. TRACTION / CTA --- */
+        #traction { padding: 150px 5vw; text-align: center; background: var(--bg-surface); border-top: 1px solid rgba(255,255,255,0.05); }
+        .metric-number { font-family: var(--font-display); font-size: clamp(6rem, 15vw, 15rem); line-height: 0.8; margin-bottom: 20px; }
+        
+        .waitlist-form { display: flex; gap: 10px; max-width: 550px; margin: 60px auto 0; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); }
+        .waitlist-form input { flex: 1; padding: 0 24px; border: none; background: transparent; color: #fff; outline: none; font-family: var(--font-body); font-size: 1.1rem; }
+        .waitlist-form button { background: var(--text-main); color: var(--bg-dark); padding: 16px 36px; border-radius: 50px; font-weight: 900; border: none; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .waitlist-form button:hover { background: var(--neon-cyan); box-shadow: 0 0 20px rgba(0,242,254,0.4); }
+
+    </style>
+</head>
+<body class="hover-target">
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <header>
+        <a href="#" class="logo hover-active">BRO UNIVERSITY</a>
+        <nav class="nav-links">
+            <a href="#academics" class="hover-active">Academics</a>
+            <a href="#scramble" class="hover-active">Research</a>
+            <a href="#traction" class="hover-active">Hey Bro</a>
+        </nav>
+        <a href="#traction" class="btn btn-neon hover-active">Join Early Access</a>
+    </header>
+
+    <!-- 1. HERO DEEP ZOOM -->
+    <section id="hero">
+        <div class="hero-sticky">
+            <div class="hero-bg-container">
+                <!-- Starts scaled at 1.5, scales down to 1 on scroll -->
+                <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2000&auto=format&fit=crop" class="hero-bg-img" alt="Deep Tech AI">
+            </div>
+            <div class="hero-content">
+                <div class="badge gsap-fade">Race Up Your Brain</div>
+                <h1 class="hero-title gsap-fade">Build The <span class="gradient-text">Future.</span><br>Not Just Your Career.</h1>
+                <p class="hero-sub gsap-fade">India’s next-generation deep tech university. Focused on Artificial Intelligence, Neuroscience, and Semiconductors.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. THE SCRAMBLE SLIDE GRID -->
+    <section id="scramble">
+        <div class="scramble-sticky">
+            
+            <div class="scramble-text">
+                <h2 class="scramble-title">Not Another<br><span class="gradient-text">Traditional</span><br>University.</h2>
+            </div>
+
+            <div class="scramble-img-container">
+                <!-- These images will fly in from off-screen and assemble -->
+                <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?q=80&w=800&auto=format&fit=crop" class="s-img s-img-1 hover-active" alt="Brain Tech">
+                <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=800&auto=format&fit=crop" class="s-img s-img-2 hover-active" alt="AI">
+                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop" class="s-img s-img-3 hover-active" alt="Chips">
+                <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=800&auto=format&fit=crop" class="s-img s-img-4 hover-active" alt="Labs">
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 3. ACADEMICS (Scroll Zoom-In Reveals) -->
+    <section id="academics">
+        <div class="section-header gsap-fade-up">
+            <div class="badge">Education for the next 50 years</div>
+            <h2 class="section-title">Built For Future <span class="gradient-text">Leaders</span></h2>
+        </div>
+
+        <!-- School 1 -->
+        <div class="school-row">
+            <div class="school-content gsap-fade-up">
+                <div class="school-number">01</div>
+                <h3 class="school-title">Neuroscience <br>& Brain Tech</h3>
+                <p class="school-desc">Solving real human problems through Neuroinformatics and Neuropathic Pain Research. We are bridging the gap between biological intelligence and technology.</p>
+            </div>
+            <div class="school-visual hover-active">
+                <div class="sv-mask"></div>
+                <!-- Image zooms out as mask reveals it -->
+                <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?q=80&w=1000&auto=format&fit=crop" class="sv-img" alt="Neuro">
+            </div>
+        </div>
+
+        <!-- School 2 -->
+        <div class="school-row">
+            <div class="school-content gsap-fade-up">
+                <div class="school-number">02</div>
+                <h3 class="school-title" style="color: var(--neon-cyan)">Artificial <br>Intelligence</h3>
+                <p class="school-desc">Building AI Healthcare Systems and advancing Human-Machine Intelligence. Creating algorithms that don't just compute, but comprehend the physical world.</p>
+            </div>
+            <div class="school-visual hover-active">
+                <div class="sv-mask" style="transform-origin: left;"></div>
+                <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=1000&auto=format&fit=crop" class="sv-img" alt="AI">
+            </div>
+        </div>
+
+        <!-- School 3 -->
+        <div class="school-row">
+            <div class="school-content gsap-fade-up">
+                <div class="school-number">03</div>
+                <h3 class="school-title" style="color: var(--neon-purple)">Semiconductors <br>& Nano Tech</h3>
+                <p class="school-desc">Hardware innovation and robotics engineered for future computing demands. We are designing the physical bedrock that powers tomorrow's software.</p>
+            </div>
+            <div class="school-visual hover-active">
+                <div class="sv-mask"></div>
+                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop" class="sv-img" alt="Chips">
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. TRACTION -->
+    <section id="traction">
+        <div class="badge">Investor Traction</div>
+        <div class="metric-number gradient-text" id="counter">0</div>
+        <h3 style="font-size: 1.5rem; font-weight: 500; letter-spacing: 2px;">FUTURE INNOVATORS WAITLISTED</h3>
+        <p style="color: var(--text-muted); margin-top: 10px;">The future will belong to innovators. Join the movement.</p>
+
+        <form class="waitlist-form hover-active" onsubmit="event.preventDefault(); alert('Welcome to the movement.');">
+            <input type="email" placeholder="Enter student email..." required>
+            <button type="submit">Join HEY BRO</button>
+        </form>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // --- CUSTOM CURSOR ---
+            const dot = document.querySelector('.cursor-dot'), ring = document.querySelector('.cursor-ring');
+            let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+            let dx = mouseX, dy = mouseY, rx = mouseX, ry = mouseY;
+
+            window.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+
+            gsap.ticker.add(() => {
+                dx += (mouseX - dx) * 0.3; dy += (mouseY - dy) * 0.3; 
+                rx += (mouseX - rx) * 0.15; ry += (mouseY - ry) * 0.15; 
+                gsap.set(dot, { x: dx, y: dy }); gsap.set(ring, { x: rx, y: ry });
+            });
+
+            document.querySelectorAll('.hover-active').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('hover-active'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('hover-active'));
+            });
+
+            // --- SMOOTH SCROLL ---
+            const lenis = new Lenis({ lerp: 0.08, smoothTouch: true });
+            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+            requestAnimationFrame(raf);
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time)=>{ lenis.raf(time * 1000) });
+
+            // --- 1. HERO DEEP ZOOM ---
+            gsap.from(".gsap-fade", { y: 50, opacity: 0, duration: 1.5, stagger: 0.2, ease: "power4.out", delay: 0.2 });
+            
+            // Image scales from 1.5 down to 1.0 based on scroll
+            gsap.to(".hero-bg-img", {
+                scale: 1, filter: "brightness(0.2)",
+                scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: true }
+            });
+            // Text fades out
+            gsap.to(".hero-content", {
+                y: -100, opacity: 0,
+                scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: true }
+            });
+
+            // --- 2. THE SCRAMBLE SLIDE GRID ---
+            const scrambleTl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: "#scramble",
+                    start: "top top",
+                    end: "+=200%", // Pin for 2x viewport height to give time to scroll
+                    pin: true,
+                    scrub: 1
+                }
+            });
+
+            // Set initial scattered positions
+            gsap.set(".s-img-1", { x: -window.innerWidth, y: -window.innerHeight, rotation: -45, scale: 0.5 });
+            gsap.set(".s-img-2", { x: window.innerWidth, y: -window.innerHeight, rotation: 45, scale: 0.5 });
+            gsap.set(".s-img-3", { x: -window.innerWidth, y: window.innerHeight, rotation: -45, scale: 0.5 });
+            gsap.set(".s-img-4", { x: window.innerWidth, y: window.innerHeight, rotation: 45, scale: 0.5 });
+
+            // Scrub them into their 0,0 final grid positions
+            scrambleTl.to(".s-img", {
+                x: 0, y: 0, rotation: 0, scale: 1,
+                duration: 1, ease: "power2.inOut", stagger: 0.1
+            });
+            // Scale up the text slightly for depth
+            scrambleTl.fromTo(".scramble-title", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5 }, "<");
+
+            // --- 3. ACADEMICS (Scroll Zoom-In Reveals) ---
+            gsap.utils.toArray(".school-row").forEach(row => {
+                const mask = row.querySelector(".sv-mask");
+                const img = row.querySelector(".sv-img");
+
+                const tl = gsap.timeline({
+                    scrollTrigger: { trigger: row, start: "top 75%", toggleActions: "play none none reverse" }
+                });
+
+                // Mask slides away
+                tl.to(mask, { scaleX: 0, duration: 1.2, ease: "power4.inOut" })
+                // Image scales down from 1.4 to 1.0 (Zoom in effect reversed)
+                  .to(img, { scale: 1, duration: 1.5, ease: "power3.out" }, "-=1");
+            });
+
+            gsap.utils.toArray(".gsap-fade-up").forEach(el => {
+                gsap.from(el, { scrollTrigger: { trigger: el, start: "top 85%" }, y: 40, opacity: 0, duration: 1, ease: "power3.out" });
+            });
+
+            // --- 4. TRACTION COUNTER ---
+            ScrollTrigger.create({
+                trigger: "#traction", start: "top 75%", once: true,
+                onEnter: () => {
+                    gsap.to({val: 0}, { 
+                        val: 12458, duration: 3, ease: "power4.out",
+                        onUpdate: function() { document.getElementById("counter").innerText = Math.floor(this.targets()[0].val).toLocaleString() + "+"; }
+                    });
+                    gsap.from("#counter", { scale: 0.5, opacity: 0, duration: 1.5, ease: "back.out(1.5)" });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
